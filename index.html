@@ -32,7 +32,7 @@
             background: linear-gradient(135deg, var(--light-teal), var(--light-pink), var(--light-yellow));
             min-height: 100vh;
             color: #333;
-            padding-bottom: 120px; /* Space for fixed compass on mobile */
+            padding-bottom: 480px; /* Space for fixed compass on mobile */
         }
 
         .container {
@@ -1122,6 +1122,8 @@
         // Generate mantra based on selected values
         function generateMantra() {
             if (selectedValues.length !== 3) return;
+
+            document.getElementById("stickyCompass").style.display = "none";
             
             // Count categories
             const categoryCount = {
@@ -1177,6 +1179,8 @@
 
         // Reset the compass
         function resetCompass() {
+            document.getElementById("stickyCompass").style.display = "block";
+
             selectedValues = [];
             
             // Clear slots
