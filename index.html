@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emotional Compass Builder</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Nunito:wght@300;400;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --teal: #008080;
+            --coral: #FF6B35;
+            --berry: #C6396E;
+            --deep-blue: #1A4B7A;
+            --light-teal: #D4F1FF;
+            --light-pink: #FFE6F4;
+            --light-yellow: #FFF9D9;
+            --white: rgba(255, 255, 255, 0.95);
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, var(--light-teal), var(--light-pink), var(--light-yellow));
+            min-height: 100vh;
+            color: #333;
+            padding-bottom: 120px; /* Space for fixed compass on mobile */
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px 0;
+        }
+
+        h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--deep-blue);
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--teal);
+            max-width: 600px;
+            margin: 0 auto 30px;
+            line-height: 1.6;
+        }
+
+        /* Cards Section */
+        .cards-section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-family: 'Poppins', sans-serif;
+            color: var(--deep-blue);
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--coral);
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        /* Value Cards - DISTINCT DESIGNS */
+        .value-card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 22px;
+            cursor: grab;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 15px var(--shadow);
+            position: relative;
+            overflow: hidden;
+            min-height: 140px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 2px solid transparent;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .value-card:active {
+            transform: scale(0.98);
+        }
+
+        .value-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .value-card.dragging {
+            opacity: 0.7;
+            transform: rotate(3deg) scale(0.95);
+        }
+
+        .value-card.in-compass {
+            opacity: 0.7;
+            transform: scale(0.95);
+            border: 2px dashed var(--teal);
+        }
+
+        /* CARD STYLES (same as before but condensed) */
+        .card-courage { border-left: 8px solid var(--coral); background: linear-gradient(135deg, rgba(255,107,53,0.05), rgba(255,209,102,0.05)); }
+        .card-resilience { border-left: 8px solid var(--teal); background: linear-gradient(135deg, rgba(0,128,128,0.05), rgba(128,206,215,0.05)); }
+        .card-authenticity { border-left: 8px solid var(--berry); background: linear-gradient(135deg, rgba(198,57,110,0.05), rgba(248,187,208,0.05)); border-style: dashed; border-width: 2px; border-left-width: 8px; }
+        .card-empathy { border-left: 8px solid var(--deep-blue); background: linear-gradient(135deg, rgba(26,75,122,0.05), rgba(173,216,230,0.05)); }
+        .card-connection { border-left: 8px solid var(--teal); background: linear-gradient(135deg, rgba(0,128,128,0.05), rgba(144,238,144,0.05)); }
+        .card-compassion { border-left: 8px solid var(--berry); background: linear-gradient(135deg, rgba(198,57,110,0.05), rgba(255,182,193,0.05)); }
+        .card-curiosity { border-left: 8px solid var(--coral); background: linear-gradient(135deg, rgba(255,107,53,0.05), rgba(255,215,0,0.05)); }
+        .card-growth { border-left: 8px solid var(--teal); background: linear-gradient(135deg, rgba(0,128,128,0.05), rgba(152,251,152,0.05)); }
+        .card-adaptability { border-left: 8px solid var(--deep-blue); background: linear-gradient(135deg, rgba(26,75,122,0.05), rgba(176,224,230,0.05)); }
+        .card-mindfulness { border-left: 8px solid var(--berry); background: linear-gradient(135deg, rgba(198,57,110,0.05), rgba(221,160,221,0.05)); border-radius: 50% 16px 16px 16px; }
+        .card-purpose { border-left: 8px solid var(--deep-blue); background: linear-gradient(135deg, rgba(26,75,122,0.05), rgba(135,206,250,0.05)); }
+        .card-balance { border-left: 8px solid var(--coral); background: linear-gradient(135deg, rgba(255,107,53,0.05), rgba(240,230,140,0.05)); }
+
+        /* Card Content */
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .card-icon {
+            font-size: 1.8rem;
+        }
+
+        .card-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .card-courage .card-title { color: var(--coral); }
+        .card-resilience .card-title { color: var(--teal); }
+        .card-authenticity .card-title { color: var(--berry); }
+        .card-empathy .card-title { color: var(--deep-blue); }
+        .card-connection .card-title { color: var(--teal); }
+        .card-compassion .card-title { color: var(--berry); }
+        .card-curiosity .card-title { color: var(--coral); }
+        .card-growth .card-title { color: var(--teal); }
+        .card-adaptability .card-title { color: var(--deep-blue); }
+        .card-mindfulness .card-title { color: var(--berry); }
+        .card-purpose .card-title { color: var(--deep-blue); }
+        .card-balance .card-title { color: var(--coral); }
+
+        .card-description {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #555;
+            flex-grow: 1;
+        }
+
+        .card-category {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 10px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: inline-block;
+            font-weight: 600;
+            width: fit-content;
+        }
+
+        .card-courage .card-category { background: rgba(255,107,53,0.15); color: var(--coral); }
+        .card-resilience .card-category { background: rgba(0,128,128,0.15); color: var(--teal); }
+        .card-authenticity .card-category { background: rgba(198,57,110,0.15); color: var(--berry); }
+        .card-empathy .card-category { background: rgba(26,75,122,0.15); color: var(--deep-blue); }
+        .card-connection .card-category { background: rgba(0,128,128,0.15); color: var(--teal); }
+        .card-compassion .card-category { background: rgba(198,57,110,0.15); color: var(--berry); }
+        .card-curiosity .card-category { background: rgba(255,107,53,0.15); color: var(--coral); }
+        .card-growth .card-category { background: rgba(0,128,128,0.15); color: var(--teal); }
+        .card-adaptability .card-category { background: rgba(26,75,122,0.15); color: var(--deep-blue); }
+        .card-mindfulness .card-category { background: rgba(198,57,110,0.15); color: var(--berry); }
+        .card-purpose .card-category { background: rgba(26,75,122,0.15); color: var(--deep-blue); }
+        .card-balance .card-category { background: rgba(255,107,53,0.15); color: var(--coral); }
+
+        /* STICKY COMPASS FOR MOBILE */
+        #stickyCompass {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        @media (min-width: 992px) {
+            #stickyCompass {
+                position: relative;
+                bottom: auto;
+                right: auto;
+                margin: 40px auto;
+                max-width: 320px;
+            }
+        }
+
+        /* Compass Container */
+        .compass-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            border: 3px solid var(--teal);
+            width: 320px;
+            max-width: 90vw;
+            backdrop-filter: blur(10px);
+        }
+
+        .compass-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .compass-title {
+            font-family: 'Poppins', sans-serif;
+            color: var(--deep-blue);
+            font-size: 1.3rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .compass-count {
+            background: var(--coral);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .compass-count.full {
+            background: var(--teal);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        #compass {
+            width: 100%;
+            height: 200px;
+            border: 3px dashed var(--deep-blue);
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.7);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 15px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        #compass.full {
+            border-style: solid;
+            border-color: var(--teal);
+            box-shadow: 0 0 0 10px rgba(0, 128, 128, 0.1), 0 0 30px rgba(0, 128, 128, 0.2);
+        }
+
+        #compass::before {
+            content: "🧭";
+            font-size: 3rem;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0.3;
+            z-index: 0;
+        }
+
+        .compass-instruction {
+            text-align: center;
+            color: var(--teal);
+            font-size: 1rem;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 10px;
+            z-index: 1;
+            position: relative;
+            margin: 0 10px;
+        }
+
+        .compass-slots {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            width: 100%;
+            padding: 15px;
+            z-index: 1;
+            position: relative;
+        }
+
+        .compass-slot {
+            width: 60px;
+            height: 60px;
+            border: 2px dashed var(--coral);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.9);
+            transition: all 0.3s ease;
+        }
+
+        .compass-slot.filled {
+            border-style: solid;
+            border-color: var(--teal);
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transform: scale(1.1);
+        }
+
+        .compass-slot.drag-over {
+            border-color: var(--berry);
+            background: rgba(198, 57, 110, 0.1);
+            transform: scale(1.05);
+        }
+
+        .slot-icon {
+            font-size: 1.8rem;
+        }
+
+        /* Action Buttons in Compass */
+        .compass-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 50px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .btn-primary {
+            background: var(--teal);
+            color: white;
+            box-shadow: 0 5px 15px rgba(0, 128, 128, 0.3);
+        }
+
+        .btn-primary:hover, .btn-primary:active {
+            background: #006666;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 128, 128, 0.4);
+        }
+
+        .btn-primary:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--berry);
+            border: 2px solid var(--berry);
+        }
+
+        .btn-secondary:hover, .btn-secondary:active {
+            background: rgba(198, 57, 110, 0.1);
+            transform: translateY(-3px);
+        }
+
+        /* Output Section */
+        .output-section {
+            padding: 30px;
+            background: var(--white);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px var(--shadow);
+            margin: 40px 0;
+            display: none;
+        }
+
+        .output-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .mantra-container {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 30px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, rgba(212, 241, 255, 0.3), rgba(255, 230, 244, 0.3));
+        }
+
+        .mantra-text {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--deep-blue);
+            margin-bottom: 20px;
+            line-height: 1.3;
+        }
+
+        .reflection-text {
+            font-size: 1.1rem;
+            color: #555;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .values-display {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .selected-value {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px;
+            border-radius: 12px;
+            min-width: 100px;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .selected-value-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .selected-value-name {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        /* Output Action Buttons */
+        .output-actions {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: var(--teal);
+            font-size: 0.9rem;
+        }
+
+        .hashtag {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            color: var(--coral);
+            font-size: 1.2rem;
+            margin-top: 10px;
+        }
+
+        /* Mobile Optimizations */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .compass-container {
+                width: 300px;
+            }
+            
+            #compass {
+                height: 180px;
+            }
+            
+            .compass-slot {
+                width: 50px;
+                height: 50px;
+            }
+            
+            .mantra-text {
+                font-size: 1.7rem;
+            }
+            
+            .output-actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            /* Make cards easier to drag on mobile */
+            .value-card {
+                padding: 18px;
+                min-height: 130px;
+            }
+            
+            .card-icon {
+                font-size: 1.6rem;
+            }
+            
+            .card-title {
+                font-size: 1.2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            #stickyCompass {
+                bottom: 10px;
+                right: 10px;
+            }
+            
+            .compass-container {
+                width: 280px;
+                padding: 15px;
+            }
+            
+            #compass {
+                height: 160px;
+            }
+            
+            .compass-slots {
+                gap: 10px;
+                padding: 10px;
+            }
+            
+            .compass-slot {
+                width: 45px;
+                height: 45px;
+            }
+            
+            .slot-icon {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Desktop Layout */
+        @media (min-width: 992px) {
+            .main-content {
+                display: grid;
+                grid-template-columns: 1fr 350px;
+                gap: 40px;
+                align-items: start;
+            }
+            
+            #stickyCompass {
+                position: sticky;
+                top: 20px;
+                margin-top: 20px;
+            }
+            
+            .cards-grid {
+                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            }
+        }
+
+        /* Touch device optimizations */
+        @media (hover: none) and (pointer: coarse) {
+            .value-card:hover {
+                transform: none;
+            }
+            
+            .btn:hover, .btn-primary:hover, .btn-secondary:hover {
+                transform: none;
+            }
+            
+            .value-card:active, .btn:active {
+                transform: scale(0.98);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-compass"></i> Emotional Compass Builder</h1>
+            <p class="subtitle">Tap and drag your top 3 values into the compass to discover your personalized emotional agility mantra. Your values guide how you feel, respond, and grow.</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Left: All Value Cards -->
+            <div class="cards-section">
+                <h2 class="section-title"><i class="fas fa-layer-group"></i> Choose Your Values</h2>
+                <div class="cards-grid" id="cardsContainer">
+                    <!-- Cards will be inserted here by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Right: Sticky Compass (Desktop) / Fixed Compass (Mobile) -->
+            <div id="stickyCompass">
+                <div class="compass-container">
+                    <div class="compass-header">
+                        <div class="compass-title">
+                            <i class="fas fa-bullseye"></i> Your Compass
+                        </div>
+                        <div class="compass-count" id="compassCount">0</div>
+                    </div>
+                    
+                    <div id="compass">
+                        <p class="compass-instruction">Drag 3 values here</p>
+                        <div class="compass-slots" id="compassSlots">
+                            <div class="compass-slot" data-slot="1"></div>
+                            <div class="compass-slot" data-slot="2"></div>
+                            <div class="compass-slot" data-slot="3"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="compass-actions">
+                        <button class="btn btn-primary" id="generateBtn" disabled>
+                            <i class="fas fa-magic"></i> Generate
+                        </button>
+                        <button class="btn btn-secondary" id="resetBtn">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Output Section (Initially Hidden) -->
+        <div class="output-section" id="outputSection">
+            <div class="mantra-container">
+                <h2 class="section-title"><i class="fas fa-quote-left"></i> Your Emotional Agility Mantra</h2>
+                <div class="mantra-text" id="mantraText"></div>
+                <div class="reflection-text" id="reflectionText"></div>
+                
+                <div class="values-display" id="valuesDisplay">
+                    <!-- Selected values will appear here -->
+                </div>
+            </div>
+            
+            <div class="output-actions">
+                <button class="btn btn-primary" id="shareBtn">
+                    <i class="fas fa-share-alt"></i> Share My Mantra
+                </button>
+                <button class="btn btn-secondary" id="newCompassBtn">
+                    <i class="fas fa-plus"></i> Build Another Compass
+                </button>
+            </div>
+        </div>
+
+        <footer>
+            <p>Part of the Emotional Agility Project • Connect with your values, navigate emotions with purpose</p>
+            <p class="hashtag">#EmotionallyAgileYou</p>
+        </footer>
+    </div>
+
+    <script>
+        // Value data with distinct designs and categories
+        const values = [
+            {
+                id: 1,
+                name: "Courage",
+                icon: "🦁",
+                description: "Facing fears with an open heart",
+                category: "courage",
+                colorClass: "card-courage"
+            },
+            {
+                id: 2,
+                name: "Resilience",
+                icon: "🌊",
+                description: "Bouncing back with grace",
+                category: "courage",
+                colorClass: "card-resilience"
+            },
+            {
+                id: 3,
+                name: "Authenticity",
+                icon: "✨",
+                description: "Staying true to yourself",
+                category: "courage",
+                colorClass: "card-authenticity"
+            },
+            {
+                id: 4,
+                name: "Empathy",
+                icon: "🤝",
+                description: "Feeling with others",
+                category: "connection",
+                colorClass: "card-empathy"
+            },
+            {
+                id: 5,
+                name: "Connection",
+                icon: "🌐",
+                description: "Building meaningful bonds",
+                category: "connection",
+                colorClass: "card-connection"
+            },
+            {
+                id: 6,
+                name: "Compassion",
+                icon: "💖",
+                description: "Kindness to self and others",
+                category: "connection",
+                colorClass: "card-compassion"
+            },
+            {
+                id: 7,
+                name: "Curiosity",
+                icon: "🔍",
+                description: "Asking questions with an open mind",
+                category: "growth",
+                colorClass: "card-curiosity"
+            },
+            {
+                id: 8,
+                name: "Growth",
+                icon: "🌱",
+                description: "Always learning, always evolving",
+                category: "growth",
+                colorClass: "card-growth"
+            },
+            {
+                id: 9,
+                name: "Adaptability",
+                icon: "🌀",
+                description: "Flowing with change",
+                category: "growth",
+                colorClass: "card-adaptability"
+            },
+            {
+                id: 10,
+                name: "Mindfulness",
+                icon: "🧘",
+                description: "Being present in the moment",
+                category: "purpose",
+                colorClass: "card-mindfulness"
+            },
+            {
+                id: 11,
+                name: "Purpose",
+                icon: "🧭",
+                description: "Guided by what matters",
+                category: "purpose",
+                colorClass: "card-purpose"
+            },
+            {
+                id: 12,
+                name: "Balance",
+                icon: "⚖",
+                description: "Harmony between heart and mind",
+                category: "purpose",
+                colorClass: "card-balance"
+            }
+        ];
+
+        // Mantra outcomes by dominant category
+        const mantras = {
+            courage: {
+                mantra: "Feel the fear. Speak anyway.",
+                reflection: "Your courage isn't the absence of fear—it's the choice to move through it. Let your values guide your voice, especially when it trembles."
+            },
+            connection: {
+                mantra: "Listen deeply. Connect authentically.",
+                reflection: "Your emotional agility grows in relationship. Your empathy creates spaces where others—and you—can be fully human, heard, and understood."
+            },
+            growth: {
+                mantra: "Stay curious. Grow through feeling.",
+                reflection: "Every emotion is data. Your curiosity transforms uncertainty into insight. Keep asking, 'What is this feeling teaching me about myself and my world?'"
+            },
+            purpose: {
+                mantra: "Anchor in purpose. Respond with presence.",
+                reflection: "Between stimulus and response lies your values. Your mindfulness creates the space to choose how you show up—aligned with what matters most."
+            },
+            balanced: {
+                mantra: "Honor all parts of you. Choose your response.",
+                reflection: "Your emotional agility comes from integration. You hold multiple truths—strength and softness, courage and caution—and from that wholeness, you respond with wisdom."
+            }
+        };
+
+        // State
+        let selectedValues = [];
+        let draggedCard = null;
+        let isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+        // DOM Elements
+        const cardsContainer = document.getElementById('cardsContainer');
+        const compassSlots = document.getElementById('compassSlots');
+        const compass = document.getElementById('compass');
+        const compassCount = document.getElementById('compassCount');
+        const generateBtn = document.getElementById('generateBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const outputSection = document.getElementById('outputSection');
+        const mantraText = document.getElementById('mantraText');
+        const reflectionText = document.getElementById('reflectionText');
+        const valuesDisplay = document.getElementById('valuesDisplay');
+        const shareBtn = document.getElementById('shareBtn');
+        const newCompassBtn = document.getElementById('newCompassBtn');
+
+        // Initialize the app
+        function init() {
+            renderCards();
+            setupEventListeners();
+            updateCompassState();
+            
+            // Add touch event listeners for mobile
+            if (isMobile) {
+                setupTouchEvents();
+            }
+        }
+
+        // Render all value cards
+        function renderCards() {
+            cardsContainer.innerHTML = '';
+            
+            values.forEach(value => {
+                const card = document.createElement('div');
+                card.className = `value-card ${value.colorClass}`;
+                card.draggable = true;
+                card.dataset.id = value.id;
+                
+                card.innerHTML = `
+                    <div class="card-header">
+                        <div class="card-icon">${value.icon}</div>
+                        <div class="card-title">${value.name}</div>
+                    </div>
+                    <div class="card-description">${value.description}</div>
+                    <div class="card-category">${value.category}</div>
+                `;
+                
+                cardsContainer.appendChild(card);
+            });
+        }
+
+        // Set up event listeners for desktop drag-and-drop
+        function setupEventListeners() {
+            // Card drag events
+            document.querySelectorAll('.value-card').forEach(card => {
+                card.addEventListener('dragstart', handleDragStart);
+                card.addEventListener('dragend', handleDragEnd);
+            });
+
+            // Compass slot events
+            document.querySelectorAll('.compass-slot').forEach(slot => {
+                slot.addEventListener('dragover', handleDragOver);
+                slot.addEventListener('drop', handleDrop);
+                slot.addEventListener('dragenter', handleDragEnter);
+                slot.addEventListener('dragleave', handleDragLeave);
+            });
+
+            // Button events
+            generateBtn.addEventListener('click', generateMantra);
+            resetBtn.addEventListener('click', resetCompass);
+            shareBtn.addEventListener('click', shareMantra);
+            newCompassBtn.addEventListener('click', resetCompass);
+            
+            // Close output when clicking outside on mobile
+            if (isMobile) {
+                document.addEventListener('click', function(e) {
+                    if (outputSection.classList.contains('active') && 
+                        !outputSection.contains(e.target) && 
+                        !e.target.closest('.compass-container')) {
+                        outputSection.classList.remove('active');
+                    }
+                });
+            }
+        }
+
+        // Set up touch events for mobile
+        function setupTouchEvents() {
+            let touchStartX, touchStartY;
+            let activeCard = null;
+            
+            document.querySelectorAll('.value-card').forEach(card => {
+                // Long press to start drag
+                card.addEventListener('touchstart', function(e) {
+                    e.preventDefault();
+                    activeCard = this;
+                    touchStartX = e.touches[0].clientX;
+                    touchStartY = e.touches[0].clientY;
+                    
+                    // Add visual feedback
+                    this.style.transition = 'none';
+                    this.style.transform = 'scale(0.95)';
+                    this.classList.add('dragging');
+                    
+                    // Show compass highlight
+                    compass.style.boxShadow = '0 0 0 5px rgba(0, 128, 128, 0.3)';
+                });
+                
+                card.addEventListener('touchmove', function(e) {
+                    if (!activeCard) return;
+                    
+                    e.preventDefault();
+                    const touchX = e.touches[0].clientX;
+                    const touchY = e.touches[0].clientY;
+                    
+                    // Move card with finger
+                    this.style.position = 'fixed';
+                    this.style.left = (touchX - 60) + 'px';
+                    this.style.top = (touchY - 60) + 'px';
+                    this.style.zIndex = '1001';
+                    
+                    // Check if over compass slots
+                    const slots = document.querySelectorAll('.compass-slot:not(.filled)');
+                    slots.forEach(slot => {
+                        const rect = slot.getBoundingClientRect();
+                        if (touchX > rect.left && touchX < rect.right && 
+                            touchY > rect.top && touchY < rect.bottom) {
+                            slot.classList.add('drag-over');
+                        } else {
+                            slot.classList.remove('drag-over');
+                        }
+                    });
+                });
+                
+                card.addEventListener('touchend', function(e) {
+                    if (!activeCard) return;
+                    
+                    e.preventDefault();
+                    const touchX = e.changedTouches[0].clientX;
+                    const touchY = e.changedTouches[0].clientY;
+                    
+                    // Reset card position
+                    this.style.position = '';
+                    this.style.left = '';
+                    this.style.top = '';
+                    this.style.zIndex = '';
+                    this.style.transform = '';
+                    this.style.transition = '';
+                    this.classList.remove('dragging');
+                    
+                    // Check if dropped on a compass slot
+                    const slots = document.querySelectorAll('.compass-slot:not(.filled)');
+                    let dropped = false;
+                    
+                    slots.forEach(slot => {
+                        slot.classList.remove('drag-over');
+                        const rect = slot.getBoundingClientRect();
+                        
+                        if (touchX > rect.left && touchX < rect.right && 
+                            touchY > rect.top && touchY < rect.bottom) {
+                            
+                            const valueId = parseInt(activeCard.dataset.id);
+                            const value = values.find(v => v.id === valueId);
+                            
+                            if (value && !selectedValues.some(v => v.id === valueId)) {
+                                // Add to selected values
+                                selectedValues.push(value);
+                                
+                                // Update slot
+                                slot.classList.add('filled');
+                                slot.innerHTML = `<div class="slot-icon">${value.icon}</div>`;
+                                slot.dataset.valueId = valueId;
+                                
+                                // Update card appearance
+                                activeCard.classList.add('in-compass');
+                                
+                                dropped = true;
+                            }
+                        }
+                    });
+                    
+                    // Reset compass highlight
+                    compass.style.boxShadow = '';
+                    
+                    if (dropped) {
+                        updateCompassState();
+                    }
+                    
+                    activeCard = null;
+                });
+            });
+            
+            // Cancel touch events on compass slots
+            document.querySelectorAll('.compass-slot').forEach(slot => {
+                slot.addEventListener('touchmove', function(e) {
+                    e.preventDefault();
+                });
+                
+                slot.addEventListener('touchend', function(e) {
+                    e.preventDefault();
+                });
+            });
+        }
+
+        // Drag and drop handlers for desktop
+        function handleDragStart(e) {
+            draggedCard = e.target;
+            e.target.classList.add('dragging');
+            e.dataTransfer.setData('text/plain', e.target.dataset.id);
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+            draggedCard = null;
+            document.querySelectorAll('.compass-slot').forEach(slot => {
+                slot.classList.remove('drag-over');
+            });
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+        }
+
+        function handleDragEnter(e) {
+            e.preventDefault();
+            if (!e.target.classList.contains('filled')) {
+                e.target.classList.add('drag-over');
+            }
+        }
+
+        function handleDragLeave(e) {
+            e.target.classList.remove('drag-over');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            e.target.classList.remove('drag-over');
+            
+            const slot = e.target.closest('.compass-slot');
+            if (!slot || slot.classList.contains('filled')) return;
+            
+            const valueId = parseInt(e.dataTransfer.getData('text/plain'));
+            const value = values.find(v => v.id === valueId);
+            
+            if (value && !selectedValues.some(v => v.id === valueId)) {
+                // Add to selected values
+                selectedValues.push(value);
+                
+                // Update slot
+                slot.classList.add('filled');
+                slot.innerHTML = `<div class="slot-icon">${value.icon}</div>`;
+                slot.dataset.valueId = valueId;
+                
+                // Update card appearance
+                const card = document.querySelector(`.value-card[data-id="${valueId}"]`);
+                card.classList.add('in-compass');
+                
+                updateCompassState();
+            }
+        }
+
+        // Update compass state and UI
+        function updateCompassState() {
+            const isFull = selectedValues.length === 3;
+            
+            // Update count
+            compassCount.textContent = selectedValues.length;
+            if (isFull) {
+                compassCount.classList.add('full');
+            } else {
+                compassCount.classList.remove('full');
+            }
+            
+            // Update compass appearance
+            if (isFull) {
+                compass.classList.add('full');
+                generateBtn.disabled = false;
+                document.querySelector('.compass-instruction').textContent = "Ready to generate!";
+            } else {
+                compass.classList.remove('full');
+                generateBtn.disabled = true;
+                document.querySelector('.compass-instruction').textContent = `Drag ${3 - selectedValues.length} more value${3 - selectedValues.length !== 1 ? 's' : ''} here`;
+            }
+        }
+
+        // Generate mantra based on selected values
+        function generateMantra() {
+            if (selectedValues.length !== 3) return;
+            
+            // Count categories
+            const categoryCount = {
+                courage: 0,
+                connection: 0,
+                growth: 0,
+                purpose: 0
+            };
+            
+            selectedValues.forEach(value => {
+                if (categoryCount[value.category] !== undefined) {
+                    categoryCount[value.category]++;
+                }
+            });
+            
+            // Find dominant category
+            let dominantCategory = null;
+            let maxCount = 0;
+            
+            for (const [category, count] of Object.entries(categoryCount)) {
+                if (count > maxCount) {
+                    maxCount = count;
+                    dominantCategory = category;
+                }
+            }
+            
+            // Check for balanced categories
+            const isBalanced = Object.values(categoryCount).filter(count => count > 0).length >= 3;
+            
+            // Get mantra
+            const mantraData = isBalanced ? mantras.balanced : mantras[dominantCategory];
+            
+            // Update UI
+            mantraText.textContent = `"${mantraData.mantra}"`;
+            reflectionText.textContent = mantraData.reflection;
+            
+            // Display selected values
+            valuesDisplay.innerHTML = '';
+            selectedValues.forEach(value => {
+                const valueEl = document.createElement('div');
+                valueEl.className = 'selected-value';
+                valueEl.innerHTML = `
+                    <div class="selected-value-icon">${value.icon}</div>
+                    <div class="selected-value-name">${value.name}</div>
+                `;
+                valuesDisplay.appendChild(valueEl);
+            });
+            
+            // Show output section
+            outputSection.classList.add('active');
+            outputSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Reset the compass
+        function resetCompass() {
+            selectedValues = [];
+            
+            // Clear slots
+            document.querySelectorAll('.compass-slot').forEach(slot => {
+                slot.classList.remove('filled');
+                slot.innerHTML = '';
+                delete slot.dataset.valueId;
+            });
+            
+            // Reset cards
+            document.querySelectorAll('.value-card').forEach(card => {
+                card.classList.remove('in-compass');
+                card.style.position = '';
+                card.style.left = '';
+                card.style.top = '';
+                card.style.zIndex = '';
+            });
+            
+            // Hide output
+            outputSection.classList.remove('active');
+            
+            updateCompassState();
+            
+            // Scroll to top on mobile, stay in place on desktop
+            if (isMobile || window.innerWidth < 992) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // Share functionality
+        function shareMantra() {
+            const mantra = mantraText.textContent;
+            const valuesList = selectedValues.map(v => v.name).join(', ');
+            
+            // Try Web Share API first
+            if (navigator.share) {
+                navigator.share({
+                    title: 'My Emotional Agility Mantra',
+                    text: `${mantra}\n\nBuilt with values: ${valuesList}`,
+                    url: window.location.href
+                }).catch(err => {
+                    console.log('Error sharing:', err);
+                    fallbackShare(mantra, valuesList);
+                });
+            } else {
+                fallbackShare(mantra, valuesList);
+            }
+        }
+        
+        function fallbackShare(mantra, valuesList) {
+            // Copy to clipboard
+            const textToCopy = `${mantra}\n\nValues: ${valuesList}\n\n#EmotionallyAgileYou`;
+            
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                alert('Mantra copied to clipboard! Share it anywhere.');
+            }).catch(err => {
+                alert(`Share your Emotional Agility Mantra:\n\n${mantra}\n\nValues: ${valuesList}\n\n#EmotionallyAgileYou`);
+            });
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
